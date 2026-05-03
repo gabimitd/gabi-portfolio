@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gabi — Dev &amp; Mech Eng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,500&family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* ── DEFAULTS (overridden by tweaks at runtime) ── */
+  :root {
+    --bg:        #F1ECE0;     /* creme papel */
+    --paper:     #EAE3D2;     /* creme mais escuro p/ surfaces */
+    --ink:       #141312;     /* quase preto */
+    --ink-soft:  #4a4540;
+    --muted:     #7a736a;
+    --rule:      rgba(20,19,18,0.16);
+    --rule-soft: rgba(20,19,18,0.08);
+    --hot:       #E84B3A;     /* vermelho vivo */
+    --hot-glow:  rgba(232,75,58,0.35);
+    --cool:      #2D5BE3;     /* azul elétrico */
+    --grain:     0.05;        /* opacidade do noise */
+    --lamp:      0.85;        /* intensidade lamp */
+  }
+
+  /* ── PALETTE: industrial green ── */
+  body[data-palette="green"] {
+    --bg:        #0E1F11;
+    --paper:     #14291A;
+    --ink:       #E8F5E9;
+    --ink-soft:  #B8C9BB;
+    --muted:     #7e9b80;
+    --rule:      rgba(232,245,233,0.18);
+    --rule-soft: rgba(232,245,233,0.08);
+    --hot:       #A8FF3E;
+    --hot-glow:  rgba(168,255,62,0.35);
+    --cool:      #FF6B35;
+  }
+  /* ── PALETTE: mono + pop (light) ── */
+  body[data-palette="mono"] {
+    --bg:        #F5F4F2;
+    --paper:     #ECEAE5;
+    --ink:       #0A0A0A;
+    --ink-soft:  #2a2a2a;
+    --muted:     #6e6e6e;
+    --rule:      rgba(10,10,10,0.16);
+    --rule-soft: rgba(10,10,10,0.07);
+    --hot:       #FF3B00;
+    --hot-glow:  rgba(255,59,0,0.35);
+    --cool:      #2D5BE3;
+  }
+
+  /* ── PALETTE: noir-blue (dark, default) ── */
+  body[data-palette="noir"] {
+    --bg:        #0A0E1A;
+    --paper:     #11172A;
+    --ink:       #E8ECF5;
+    --ink-soft:  #A8B2C8;
+    --muted:     #5d6680;
+    --rule:      rgba(168,178,200,0.16);
+    --rule-soft: rgba(168,178,200,0.07);
+    --hot:       #5B8DFF;
+    --hot-glow:  rgba(91,141,255,0.45);
+    --cool:      #7AE6FF;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 400;
+    overflow-x: hidden;
+    cursor: none;
+    transition: background .5s ease, color .5s ease;
+  }
+  ::selection { background: var(--hot); color: var(--bg); }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 0; }
+
+  /* ── TYPE SYSTEM ── */
+  .display { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.035em; line-height: 1.02; font-weight: 600; }
+  .serif-it { font-family: 'DM Serif Display', serif; font-style: italic; font-weight: 400; }
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+  .meta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  /* ── ANIMATED NOISE OVERLAY ── */
+  .noise {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 9000;
+    opacity: var(--grain);
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='280' height='280'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.85 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    background-size: 280px 280px;
+    animation: noiseShift 0.8s steps(6) infinite;
+  }
+  body[data-palette="green"] .noise { mix-blend-mode: screen; opacity: calc(var(--grain) * 1.4); }
+  body[data-palette="mono"] .noise { mix-blend-mode: multiply; }
+  body[data-palette="noir"] .noise { mix-blend-mode: screen; opacity: calc(var(--grain) * 1.5); }
+  @keyframes noiseShift {
+    0%   { transform: translate(0,0); }
+    20%  { transform: translate(-8%,5%); }
+    40%  { transform: translate(6%,-3%); }
+    60%  { transform: translate(-4%,8%); }
+    80%  { transform: translate(8%,2%); }
+    100% { transform: translate(0,0); }
+  }
+
+  /* ── CUSTOM CURSOR ── */
+  #cr {
+    position: fixed; top: 0; left: 0;
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width .25s, height .25s, border-radius .25s, background .25s, transform .25s, opacity .25s;
+    mix-blend-mode: difference;
+    filter: invert(1);
+  }
+  #cr .cr-glyph {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.62rem;
+    font-weight: 600;
+    color: var(--ink);
+    opacity: 0;
+    transition: opacity .25s;
+    letter-spacing: 0;
+  }
+  #cd {
+    position: fixed; top: 0; left: 0;
+    width: 4px; height: 4px;
+    background: var(--hot);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+  }
+  body.cur-link #cr { width: 12px; height: 12px; background: var(--ink); }
+  body.cur-link #cd { opacity: 0; }
+  body.cur-text #cr { width: 4px; height: 28px; border-radius: 1px; background: var(--ink); }
+  body.cur-text #cd { opacity: 0; }
+  body.cur-soft #cr { width: 80px; height: 80px; border-color: var(--ink); border-width: 1px; }
+  body.cur-soft #cr .cr-glyph { opacity: 1; }
+
+  /* ── NAV ── */
+  nav.top {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 0.85rem 1.5rem;
+    transition: background .3s ease, border-color .3s ease, backdrop-filter .3s ease;
+  }
+  nav.top.scrolled {
+    background: color-mix(in oklab, var(--bg) 78%, transparent);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border-bottom: 1px solid var(--rule);
+  }
+  .nav-row {
+    max-width: 1240px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 1rem;
+  }
+  .brand {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600; font-size: 1rem;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    text-decoration: none;
+    display: inline-flex; align-items: baseline; gap: 0.4rem;
+  }
+  .brand .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--hot);
+    display: inline-block;
+    align-self: center;
+    box-shadow: 0 0 10px var(--hot-glow);
+  }
+  .brand i {
+    font-family: 'DM Serif Display', serif; font-style: italic; font-weight: 400;
+    color: var(--hot);
+  }
+  .nav-links {
+    display: flex; gap: 1.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+    letter-spacing: 0.04em;
+    transition: color .2s;
+    position: relative;
+  }
+  .nav-links a::before {
+    content: counter(navc, decimal-leading-zero) " / ";
+    color: var(--muted);
+    margin-right: 0.25rem;
+    font-size: 0.7rem;
+  }
+  .nav-links { counter-reset: navc 0; }
+  .nav-links li { counter-increment: navc; }
+  .nav-links a:hover { color: var(--hot); }
+  .nav-cta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--ink);
+    text-decoration: none;
+    border: 1px solid var(--ink);
+    padding: 0.45rem 0.95rem;
+    transition: background .2s, color .2s;
+    letter-spacing: 0.04em;
+  }
+  .nav-cta:hover { background: var(--ink); color: var(--bg); }
+  @media (max-width: 720px) { .nav-links { display: none; } }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    padding: 8rem 2rem 4rem;
+  }
+
+  /* ── LAMP (warm spotlight on cream) ── */
+  .lamp {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .lamp-stage {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    height: 60vh;
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  .beam {
+    position: absolute; bottom: 0; height: 18rem;
+    opacity: var(--lamp);
+    mix-blend-mode: multiply;
+    animation: beamOpen 1.1s 0.35s cubic-bezier(.22,1,.36,1) both;
+  }
+  body[data-palette="green"] .beam,
+  body[data-palette="noir"] .beam { mix-blend-mode: screen; }
+  .beam-l {
+    right: 50%;
+    width: 36rem;
+    background: conic-gradient(from 70deg at 100% 0%, var(--hot) 0%, transparent 28%);
+    filter: blur(2px);
+  }
+  .beam-r {
+    left: 50%;
+    width: 36rem;
+    background: conic-gradient(from 290deg at 0% 0%, transparent 72%, var(--hot) 100%);
+    filter: blur(2px);
+  }
+  @keyframes beamOpen {
+    from { width: 10rem; opacity: 0; }
+    to   { opacity: var(--lamp); }
+  }
+  .lamp-glow {
+    position: absolute; bottom: 0; left: 50%;
+    transform: translateX(-50%) translateY(35%);
+    width: 36rem; height: 12rem;
+    background: var(--hot);
+    opacity: calc(var(--lamp) * 0.18);
+    border-radius: 50%;
+    filter: blur(4rem);
+    mix-blend-mode: multiply;
+    animation: gpulse 4s ease-in-out infinite;
+  }
+  body[data-palette="green"] .lamp-glow,
+  body[data-palette="noir"] .lamp-glow { mix-blend-mode: screen; }
+  .lamp-hot {
+    position: absolute; bottom: 0; left: 50%;
+    transform: translateX(-50%) translateY(15%);
+    width: 11rem; height: 11rem;
+    background: var(--hot);
+    opacity: calc(var(--lamp) * 0.55);
+    border-radius: 50%;
+    filter: blur(2rem);
+    mix-blend-mode: multiply;
+    animation: beamOpen 1.1s 0.35s both, gpulse 4s 1s ease-in-out infinite;
+  }
+  body[data-palette="green"] .lamp-hot,
+  body[data-palette="noir"] .lamp-hot { mix-blend-mode: screen; }
+  .lamp-line {
+    position: absolute; bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    height: 1.5px;
+    background: var(--hot);
+    box-shadow: 0 0 14px 4px var(--hot-glow);
+    animation: lineGrow 1.1s 0.35s cubic-bezier(.22,1,.36,1) both;
+  }
+  @keyframes lineGrow {
+    from { width: 6rem; opacity: 0.4; }
+    to   { width: 32rem; opacity: 1; }
+  }
+  .lamp-floor {
+    position: absolute; bottom: -1px; left: 0; right: 0;
+    height: 14rem;
+    background: linear-gradient(to top, var(--bg) 35%, transparent);
+  }
+
+  /* ── HERO CONTENT ── */
+  .hero-body {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    max-width: 920px;
+    margin: 0 auto;
+    padding-top: 4rem;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.55rem;
+    border: 1px solid var(--rule);
+    padding: 0.35rem 0.85rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    margin-bottom: 1.8rem;
+    background: color-mix(in oklab, var(--paper) 50%, transparent);
+    animation: upBlur 0.9s 0.85s ease both;
+  }
+  .bdot {
+    width: 6px; height: 6px;
+    background: var(--hot);
+    border-radius: 50%;
+    animation: bping 2s ease infinite;
+  }
+  @keyframes bping {
+    0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 var(--hot-glow); }
+    50% { opacity: 0.65; transform: scale(1.3); box-shadow: 0 0 0 6px transparent; }
+  }
+
+  .hero-h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: clamp(3rem, 9vw, 7.5rem);
+    line-height: 0.96;
+    letter-spacing: -0.045em;
+    color: var(--ink);
+    animation: upBlur 1s 0.95s ease both;
+  }
+  .hero-h1 .it {
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--hot);
+    letter-spacing: -0.03em;
+  }
+  .hero-sub {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+    max-width: 520px;
+    margin: 1.6rem auto 2.4rem;
+    line-height: 1.75;
+    animation: upBlur 1.05s 1.1s ease both;
+  }
+  .hero-sub .acc { color: var(--hot); }
+  .hero-sub .cool { color: var(--cool); }
+
+  .hero-cta {
+    display: inline-flex; flex-direction: column; align-items: center;
+    gap: 0.4rem;
+    text-decoration: none;
+    color: var(--ink);
+    animation: upBlur 1.1s 1.2s ease both;
+  }
+  .hero-cta .lbl {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    border-bottom: 1.5px solid var(--ink);
+    padding-bottom: 4px;
+    transition: color .2s, border-color .2s;
+  }
+  .hero-cta .lbl i { font-family: 'DM Serif Display', serif; font-style: italic; color: var(--hot); }
+  .hero-cta .meta { margin-top: 0.3rem; opacity: 0.7; }
+  .hero-cta:hover .lbl { color: var(--hot); border-color: var(--hot); }
+
+  /* hero side rails (rotated links) */
+  .rail {
+    position: absolute;
+    top: 50%;
+    z-index: 10;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .rail-l { left: 1.5rem; transform: translateY(-50%) rotate(-90deg); transform-origin: left center; }
+  .rail-r { right: 1.5rem; transform: translateY(-50%) rotate(90deg); transform-origin: right center; }
+  .rail .sep { color: var(--hot); margin: 0 0.5rem; }
+  @media (max-width: 900px) { .rail { display: none; } }
+
+  /* hero parallax decorative numerals */
+  .hero-num {
+    position: absolute;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: clamp(8rem, 22vw, 22rem);
+    line-height: 1;
+    color: var(--ink);
+    opacity: 0.05;
+    z-index: 1;
+    letter-spacing: -0.06em;
+    pointer-events: none;
+    user-select: none;
+    will-change: transform;
+  }
+  .hero-num.n1 { top: 12vh; left: 4vw; }
+  .hero-num.n2 { bottom: 18vh; right: 4vw; font-family: 'DM Serif Display', serif; font-style: italic; font-weight: 400; }
+
+  @keyframes upBlur {
+    from { opacity: 0; transform: translateY(28px); filter: blur(8px); }
+    to   { opacity: 1; transform: none; filter: none; }
+  }
+  @keyframes gpulse {
+    0%, 100% { opacity: calc(var(--lamp) * 0.18); }
+    50%      { opacity: calc(var(--lamp) * 0.28); }
+  }
+
+  /* ── PERSPECTIVE MARQUEE ── */
+  .marquee-wrap {
+    position: relative;
+    height: 110px;
+    overflow: hidden;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    background: var(--bg);
+  }
+  .marquee-persp {
+    position: absolute; inset: 0;
+    display: flex; align-items: center;
+    perspective: 1200px;
+    overflow: hidden;
+  }
+  .marquee-3d {
+    width: 100%;
+    display: flex; align-items: center;
+    transform: rotateX(8deg) rotateY(-28deg);
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+  .marquee-track {
+    display: flex; white-space: nowrap;
+    will-change: transform;
+  }
+  .mq-item {
+    display: inline-block;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.55rem;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    padding-right: 2.6rem;
+    will-change: filter, opacity;
+  }
+  .mq-item.it {
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--hot);
+  }
+  .mq-sep {
+    padding-right: 2.6rem;
+    color: var(--rule);
+    font-size: 1rem;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .mfade { position: absolute; top: 0; bottom: 0; width: 18%; pointer-events: none; z-index: 2; }
+  .mfade-l { left: 0;  background: linear-gradient(to right, var(--bg), transparent); }
+  .mfade-r { right: 0; background: linear-gradient(to left,  var(--bg), transparent); }
+  .mfade-t { position: absolute; left: 0; right: 0; top: 0; height: 30%; background: linear-gradient(to bottom, var(--bg), transparent); pointer-events: none; z-index: 2; }
+  .mfade-b { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: linear-gradient(to top, var(--bg), transparent); pointer-events: none; z-index: 2; }
+
+  /* ── SECTION SHELL ── */
+  section { position: relative; padding: 7rem 2rem; }
+  .container { max-width: 1240px; margin: 0 auto; }
+
+  .sec-head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 2rem;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 1.5rem;
+    margin-bottom: 3rem;
+  }
+  .sec-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: clamp(5rem, 13vw, 13rem);
+    line-height: 0.85;
+    color: var(--ink);
+    letter-spacing: -0.06em;
+  }
+  .sec-num .slash { color: var(--hot); }
+  .sec-num .it { font-family: 'DM Serif Display', serif; font-style: italic; font-weight: 400; color: var(--hot); }
+  .sec-meta { text-align: right; max-width: 320px; }
+  .sec-meta .label { color: var(--hot); margin-bottom: 0.5rem; display: block; }
+  .sec-meta p {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    line-height: 1.7;
+  }
+  @media (max-width: 720px) {
+    .sec-head { grid-template-columns: 1fr; }
+    .sec-meta { text-align: left; }
+  }
+
+  /* ── SCROLL REVEAL ── */
+  .rv { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s ease; }
+  .rv.in { opacity: 1; transform: none; }
+  .d1{transition-delay:.08s} .d2{transition-delay:.16s} .d3{transition-delay:.24s}
+  .d4{transition-delay:.32s} .d5{transition-delay:.4s}
+
+  /* ── ABOUT (Manifesto) ── */
+  #about { background: var(--bg); }
+  .manifesto {
+    max-width: 880px;
+    margin: 0 auto;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 400;
+    font-size: clamp(1.4rem, 2.6vw, 2rem);
+    line-height: 1.4;
+    letter-spacing: -0.015em;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+  .manifesto .em { color: var(--ink); font-weight: 500; }
+  .manifesto i {
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--hot);
+  }
+  .manifesto .u {
+    border-bottom: 1.5px solid var(--hot);
+    padding-bottom: 1px;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin-top: 5rem;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+  .stat {
+    padding: 2rem 1.25rem;
+    border-right: 1px solid var(--rule);
+  }
+  .stat:last-child { border-right: none; }
+  .stat-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--ink);
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+  .stat-num .plus { color: var(--hot); }
+  .stat-lbl { color: var(--ink-soft); }
+  @media (max-width: 720px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(2) { border-right: none; }
+    .stat:nth-child(1), .stat:nth-child(2) { border-bottom: 1px solid var(--rule); }
+  }
+
+  /* ── BENTO ── */
+  #services { background: var(--paper); }
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.85rem;
+  }
+  @media (max-width: 820px) {
+    .bento { grid-template-columns: 1fr; }
+    .b-span2 { grid-column: span 1 !important; }
+  }
+  .b-span2 { grid-column: span 2; }
+  .bc {
+    position: relative;
+    padding: 1.5rem;
+    border: 1px solid var(--rule);
+    background: var(--bg);
+    overflow: hidden;
+    min-height: 220px;
+    transition: border-color .35s, transform .35s, box-shadow .35s;
+    display: flex;
+    flex-direction: column;
+  }
+  /* dot pattern overlay */
+  .bc::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: radial-gradient(circle at center, var(--ink) 1px, transparent 1.2px);
+    background-size: 16px 16px;
+    opacity: 0;
+    transition: opacity .35s;
+    pointer-events: none;
+  }
+  /* corner ticks (technical drawing feel) */
+  .bc-ticks { position: absolute; inset: 0; pointer-events: none; }
+  .bc-ticks::before, .bc-ticks::after {
+    content: '';
+    position: absolute;
+    width: 10px; height: 10px;
+    border: 1px solid var(--rule);
+  }
+  .bc-ticks::before { top: 6px; left: 6px; border-right: 0; border-bottom: 0; }
+  .bc-ticks::after  { bottom: 6px; right: 6px; border-left: 0; border-top: 0; }
+
+  /* gradient border highlight (engaged on hover) */
+  .bc-glow {
+    position: absolute; inset: -1px;
+    border: 1px solid transparent;
+    background: linear-gradient(135deg, transparent 30%, var(--hot) 50%, transparent 70%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+            mask-composite: exclude;
+    padding: 1px;
+    opacity: 0;
+    transition: opacity .35s;
+    pointer-events: none;
+  }
+  .bc:hover {
+    border-color: var(--ink);
+    transform: translateY(-3px);
+    box-shadow: 8px 8px 0 var(--ink);
+  }
+  .bc.hi {
+    border-color: var(--hot);
+    box-shadow: 6px 6px 0 var(--hot-glow);
+  }
+  .bc.hi:hover {
+    border-color: var(--hot);
+    box-shadow: 8px 8px 0 var(--hot);
+    transform: translateY(-3px);
+  }
+  .bc:hover::before, .bc.hi::before { opacity: 0.07; }
+  .bc:hover .bc-glow, .bc.hi .bc-glow { opacity: 1; }
+
+  .bc-top {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 1.6rem;
+    position: relative;
+  }
+  .bc-id {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+  .bc-id .red { color: var(--hot); }
+  .bc-status {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    border: 1px solid var(--rule);
+    padding: 0.18rem 0.55rem;
+  }
+  .bc-status .pulse {
+    width: 6px; height: 6px;
+    background: var(--hot);
+    border-radius: 50%;
+    animation: bping 2s ease infinite;
+  }
+  .bc-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 1.45rem;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    line-height: 1.1;
+    margin-bottom: 0.25rem;
+    position: relative;
+  }
+  .bc-title i {
+    font-family: 'DM Serif Display', serif; font-style: italic; font-weight: 400;
+    color: var(--hot);
+  }
+  .bc-meta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    margin-bottom: 0.85rem;
+    position: relative;
+  }
+  .bc-desc {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    line-height: 1.7;
+    position: relative;
+    flex: 1;
+  }
+  .bc-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 1.4rem;
+    position: relative;
+    border-top: 1px dashed var(--rule);
+    padding-top: 0.9rem;
+  }
+  .bc-tags { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .bc-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--ink-soft);
+    letter-spacing: 0.04em;
+  }
+  .bc-tag::before { content: '#'; color: var(--hot); }
+  .bc-explore {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--ink);
+    letter-spacing: 0.06em;
+    opacity: 0;
+    transform: translateX(-8px);
+    transition: opacity .3s, transform .3s;
+  }
+  .bc:hover .bc-explore, .bc.hi .bc-explore {
+    opacity: 1; transform: translateX(0);
+  }
+  .bc-explore::after { content: ' →'; color: var(--hot); }
+
+  /* ── WORK (horizontal scroll linked) ── */
+  #work { background: var(--bg); padding-top: 7rem; padding-bottom: 0; padding-left: 0; padding-right: 0; }
+  #work .sec-head { padding-left: 2rem; padding-right: 2rem; max-width: 1240px; margin-left: auto; margin-right: auto; }
+  .work-track-wrap {
+    position: relative;
+    height: 100vh;
+  }
+  .work-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+  .work-track {
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+    padding: 0 6vw;
+    will-change: transform;
+  }
+  .wcard {
+    flex: 0 0 auto;
+    width: min(72vw, 880px);
+    height: 78vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    position: relative;
+    overflow: hidden;
+  }
+  .wcard-img {
+    position: relative;
+    background: var(--bg);
+    overflow: hidden;
+    border-right: 1px solid var(--rule);
+  }
+  /* striped placeholder */
+  .wcard-img::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: repeating-linear-gradient(
+      135deg,
+      var(--rule-soft) 0px, var(--rule-soft) 1px,
+      transparent 1px, transparent 14px
+    );
+  }
+  .wcard-img-label {
+    position: absolute; top: 1rem; left: 1rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: var(--paper);
+    padding: 0.25rem 0.55rem;
+    border: 1px solid var(--rule);
+  }
+  .wcard-img-glyph {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: clamp(5rem, 12vw, 11rem);
+    color: var(--ink);
+    opacity: 0.08;
+    letter-spacing: -0.06em;
+    line-height: 1;
+  }
+  .wcard-img-glyph.it {
+    font-family: 'DM Serif Display', serif; font-style: italic; font-weight: 400; color: var(--hot); opacity: 0.16;
+  }
+  /* mech blueprint detail */
+  .wcard-blueprint {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 60%; height: 60%;
+    opacity: 0.4;
+  }
+  .wcard-body {
+    padding: 2.2rem 2rem;
+    display: flex; flex-direction: column;
+    justify-content: space-between;
+  }
+  .wcard-tag {
+    display: inline-flex; align-items: center;
+    align-self: flex-start;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--bg);
+    background: var(--ink);
+    padding: 0.3rem 0.7rem;
+    margin-bottom: 1.2rem;
+  }
+  .wcard-tag.mech { background: var(--hot); }
+  .wcard-tag.intg { background: var(--cool); }
+  .wcard-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.16em;
+    margin-bottom: 0.6rem;
+  }
+  .wcard-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: clamp(1.6rem, 2.6vw, 2.4rem);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    color: var(--ink);
+    margin-bottom: 1rem;
+    text-wrap: balance;
+  }
+  .wcard-title i {
+    font-family: 'DM Serif Display', serif; font-style: italic; font-weight: 400; color: var(--hot);
+  }
+  .wcard-desc {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    line-height: 1.75;
+    margin-bottom: 1.5rem;
+  }
+  .wcard-meta {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.6rem 1rem;
+    border-top: 1px solid var(--rule);
+    padding-top: 1.2rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+  }
+  .wcard-meta dt { color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+  .wcard-meta dd { color: var(--ink); margin-top: 2px; }
+
+  .work-progress {
+    position: absolute;
+    bottom: 4vh; left: 6vw; right: 6vw;
+    height: 1px;
+    background: var(--rule);
+    z-index: 10;
+  }
+  .work-progress-bar {
+    position: absolute;
+    top: -1px; left: 0;
+    height: 3px;
+    background: var(--hot);
+    width: 0%;
+    transition: width .15s ease;
+  }
+  .work-counter {
+    position: absolute;
+    bottom: calc(4vh + 14px);
+    right: 6vw;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    color: var(--ink-soft);
+    z-index: 10;
+  }
+  .work-counter .cur { color: var(--ink); font-weight: 500; }
+
+  @media (max-width: 720px) {
+    .wcard { grid-template-columns: 1fr; height: auto; min-height: 70vh; }
+    .wcard-img { min-height: 220px; border-right: none; border-bottom: 1px solid var(--rule); }
+  }
+
+  /* ── CTA ── */
+  #cta {
+    background: var(--ink);
+    color: var(--bg);
+    text-align: center;
+    padding: 10rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  #cta .container { position: relative; z-index: 2; }
+  .cta-num {
+    position: absolute;
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(15rem, 30vw, 30rem);
+    line-height: 1;
+    color: var(--hot);
+    opacity: 0.18;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .cta-label {
+    color: var(--hot);
+    margin-bottom: 1.6rem;
+  }
+  .cta-h {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: clamp(2.5rem, 6.5vw, 5.5rem);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--bg);
+    margin-bottom: 2rem;
+    text-wrap: balance;
+  }
+  .cta-h i {
+    font-family: 'DM Serif Display', serif; font-style: italic; font-weight: 400; color: var(--hot);
+  }
+  .cta-email {
+    display: inline-block;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 500;
+    font-size: clamp(1.6rem, 4vw, 3.2rem);
+    color: var(--bg);
+    text-decoration: none;
+    border-bottom: 2px solid var(--hot);
+    padding-bottom: 6px;
+    margin-top: 2rem;
+    letter-spacing: -0.02em;
+    transition: color .2s, border-color .2s;
+  }
+  .cta-email:hover { color: var(--hot); }
+  .cta-meta {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    margin-top: 6rem;
+    border-top: 1px solid color-mix(in oklab, var(--bg) 20%, transparent);
+    padding-top: 2.5rem;
+  }
+  .cta-meta-cell { text-align: left; padding: 0 1rem; border-right: 1px solid color-mix(in oklab, var(--bg) 20%, transparent); }
+  .cta-meta-cell:last-child { border-right: none; }
+  .cta-meta-cell .lbl {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--hot);
+    margin-bottom: 0.6rem;
+    display: block;
+  }
+  .cta-meta-cell .val {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 500;
+    font-size: 1.05rem;
+    color: var(--bg);
+  }
+  @media (max-width: 720px) {
+    .cta-meta { grid-template-columns: 1fr; }
+    .cta-meta-cell { border-right: none; border-bottom: 1px solid color-mix(in oklab, var(--bg) 20%, transparent); padding: 1rem; }
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--bg);
+    border-top: 1px solid var(--rule);
+    padding: 2rem;
+  }
+  .ft-row {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .ft-row .meta { font-size: 0.72rem; }
+  .ft-links {
+    display: flex; gap: 1.5rem; list-style: none;
+  }
+  .ft-links a {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+    letter-spacing: 0.04em;
+    transition: color .2s;
+  }
+  .ft-links a:hover { color: var(--hot); }
+
+  /* ── TWEAKS PANEL ── */
+  #tweaks {
+    position: fixed;
+    bottom: 1.25rem; right: 1.25rem;
+    z-index: 10000;
+    background: var(--bg);
+    border: 1px solid var(--ink);
+    width: 280px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+    display: none;
+  }
+  #tweaks.open { display: block; }
+  .tw-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0.65rem 0.85rem;
+    border-bottom: 1px solid var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .tw-head .ttl {
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .tw-head .x {
+    background: none;
+    border: none;
+    color: var(--bg);
+    cursor: none;
+    font-family: inherit;
+    font-size: 0.85rem;
+  }
+  .tw-body { padding: 0.9rem; display: flex; flex-direction: column; gap: 1rem; }
+  .tw-row .lbl {
+    display: block;
+    font-size: 0.66rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 0.5rem;
+  }
+  .tw-seg {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    border: 1px solid var(--ink);
+  }
+  .tw-seg button {
+    background: var(--bg);
+    border: none;
+    border-right: 1px solid var(--ink);
+    padding: 0.45rem 0.4rem;
+    font-family: inherit;
+    font-size: 0.72rem;
+    color: var(--ink);
+    cursor: none;
+    transition: background .2s, color .2s;
+  }
+  .tw-seg button:last-child { border-right: none; }
+  .tw-seg button.on { background: var(--ink); color: var(--bg); }
+  .tw-toggle {
+    display: flex; justify-content: space-between; align-items: center;
+    border: 1px solid var(--ink);
+    padding: 0.45rem 0.7rem;
+  }
+  .tw-toggle span { font-size: 0.78rem; }
+  .tw-toggle button {
+    background: var(--bg);
+    border: 1px solid var(--ink);
+    padding: 0.2rem 0.6rem;
+    font-family: inherit;
+    font-size: 0.7rem;
+    color: var(--ink);
+    cursor: none;
+  }
+  .tw-toggle button.on { background: var(--ink); color: var(--bg); }
+  .tw-slider { display: flex; align-items: center; gap: 0.5rem; }
+  .tw-slider input {
+    flex: 1;
+    accent-color: var(--hot);
+  }
+  .tw-slider .val {
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+    min-width: 32px;
+    text-align: right;
+  }
+</style>
+</head>
+<body data-palette="noir">
+
+  <!-- noise overlay -->
+  <div class="noise" id="noise"></div>
+
+  <!-- custom cursor -->
+  <div id="cr"><span class="cr-glyph">VIEW</span></div>
+  <div id="cd"></div>
+
+  <!-- nav -->
+  <nav class="top" id="navtop">
+    <div class="nav-row">
+      <a class="brand" href="#top">
+        <span class="dot"></span>
+        Gabi<i>·</i><span style="font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem; color: var(--muted); letter-spacing: 0.05em;">dev / mech eng</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#work">Work</a></li>
+        <li><a href="#cta">Contact</a></li>
+      </ul>
+      <a class="nav-cta" href="#cta">Get in touch ↗</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="lamp">
+      <div class="lamp-stage">
+        <div class="beam beam-l"></div>
+        <div class="beam beam-r"></div>
+        <div class="lamp-glow"></div>
+        <div class="lamp-hot"></div>
+        <div class="lamp-line"></div>
+      </div>
+      <div class="lamp-floor"></div>
+    </div>
+
+    <span class="hero-num n1" data-px="0.15">01</span>
+    <span class="hero-num n2" data-px="-0.1">26</span>
+
+    <div class="rail rail-l">São Paulo · BR  <span class="sep">/</span>  Available May 2026</div>
+    <div class="rail rail-r">Portfolio v3  <span class="sep">/</span>  Last updated · 04.26</div>
+
+    <div class="hero-body">
+      <span class="hero-badge">
+        <span class="bdot"></span>
+        Available for new projects · Q3 2026
+      </span>
+      <h1 class="hero-h1" id="htitle">
+        Building things<br/>that <span class="it">actually</span> work.
+      </h1>
+      <p class="hero-sub">
+        Full-stack dev meets mechanical engineer.<br/>
+        <span class="acc">software</span> that ships, <span class="cool">hardware</span> that moves —<br/>
+        <span class="serif-it" style="color: var(--ink);">on the same invoice.</span>
+      </p>
+      <a href="#work" class="hero-cta">
+        <span class="lbl">See <i>selected</i> work</span>
+        <span class="meta">↓ scroll · or skip ahead</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- PERSPECTIVE MARQUEE -->
+  <div class="marquee-wrap">
+    <div class="marquee-persp">
+      <div class="marquee-3d">
+        <div class="marquee-track" id="mqt"></div>
+      </div>
+    </div>
+    <div class="mfade mfade-l"></div>
+    <div class="mfade mfade-r"></div>
+    <div class="mfade-t"></div>
+    <div class="mfade-b"></div>
+  </div>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="container">
+      <div class="sec-head rv">
+        <div class="sec-num">01<span class="slash">/</span><span class="it">about</span></div>
+        <div class="sec-meta">
+          <span class="meta label">// the human behind it</span>
+          <p>Developer and mechanical engineer. Based in São Paulo. Working remote since 2021. Speaks PT-BR, EN. Reads code, drafts CAD, drinks too much coffee.</p>
+        </div>
+      </div>
+
+      <p class="manifesto rv d1">
+        I'm <span class="em">Gabi</span> — a developer and mechanical engineer. The kind of person who can <span class="em">debug your API</span> <i>and</i> tell you <span class="em">why the bracket will fail</span> under load. I started at the intersection of software and hardware <i>and stayed there</i>, because that's where the <span class="u">interesting problems</span> live.<br/><br/>
+        I work best on things that don't fit in one discipline: automation that touches physical hardware, tools engineers actually use, systems where the software and the stuff it controls have to <i>make sense together</i>. Fast turnarounds, honest communication — just the work, no noise.
+      </p>
+
+      <div class="stats rv d2">
+        <div class="stat">
+          <span class="stat-num" data-count="6"><span class="plus">+</span>0</span>
+          <span class="stat-lbl meta">Years shipping</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" data-count="40"><span class="plus">+</span>0</span>
+          <span class="stat-lbl meta">Projects delivered</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" data-count="2">0</span>
+          <span class="stat-lbl meta">Disciplines, daily</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num"><span class="serif-it" style="color: var(--hot);">∞</span></span>
+          <span class="stat-lbl meta">Things to learn</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES (BENTO) -->
+  <section id="services" style="color: rgb(180, 179, 174)">
+    <div class="container">
+      <div class="sec-head rv">
+        <div class="sec-num">02<span class="slash">/</span><span class="it">services</span></div>
+        <div class="sec-meta">
+          <span class="meta label">// what's on offer</span>
+          <p>Software that ships. Hardware that holds. The rare case where both are on the same invoice.</p>
+        </div>
+      </div>
+
+      <div class="bento">
+        <div class="bc b-span2 hi rv d1" style="border-color: rgb(242, 237, 227)">
+          <div class="bc-ticks"></div>
+          <div class="bc-glow"></div>
+          <div class="bc-top">
+            <span class="bc-id">SVC-<span class="red">01</span> / FULL-STACK</span>
+            <span class="bc-status"><span class="pulse"></span>Available</span>
+          </div>
+          <div class="bc-title">Software <i>development</i>.</div>
+          <div class="bc-meta">// web · api · automation · internal tooling</div>
+          <p class="bc-desc">Web apps, APIs, automation pipelines, internal tools. Built fast, readable in six months, and actually maintained after handoff. No magic, no clever tricks that only the original author understands.</p>
+          <div class="bc-footer">
+            <div class="bc-tags">
+              <span class="bc-tag">react</span>
+              <span class="bc-tag">node</span>
+              <span class="bc-tag">typescript</span>
+              <span class="bc-tag">postgres</span>
+            </div>
+            <span class="bc-explore">explore</span>
+          </div>
+        </div>
+
+        <div class="bc rv d2">
+          <div class="bc-ticks"></div>
+          <div class="bc-glow"></div>
+          <div class="bc-top">
+            <span class="bc-id">SVC-<span class="red">02</span></span>
+            <span class="bc-status"><span class="pulse"></span>Active</span>
+          </div>
+          <div class="bc-title">Mechanical <i>eng</i>.</div>
+          <div class="bc-meta">// cad · fea · prototyping</div>
+          <p class="bc-desc">From a napkin sketch to something you can hold. CAD, FEA, prototyping with real tolerances.</p>
+          <div class="bc-footer">
+            <div class="bc-tags">
+              <span class="bc-tag">cad</span>
+              <span class="bc-tag">fea</span>
+              <span class="bc-tag">3dprint</span>
+            </div>
+            <span class="bc-explore">explore</span>
+          </div>
+        </div>
+
+        <div class="bc b-span2 rv d3">
+          <div class="bc-ticks"></div>
+          <div class="bc-glow"></div>
+          <div class="bc-top">
+            <span class="bc-id">SVC-<span class="red">03</span> / IOT · AUTOMATION</span>
+            <span class="bc-status"><span class="pulse"></span>Updated</span>
+          </div>
+          <div class="bc-title">Tech <i>integration</i>.</div>
+          <div class="bc-meta">// where digital meets physical</div>
+          <p class="bc-desc">Bridging digital and physical. Sensor pipelines, embedded logic, and the glue that makes systems actually talk to each other — without constant babysitting at 2am.</p>
+          <div class="bc-footer">
+            <div class="bc-tags">
+              <span class="bc-tag">python</span>
+              <span class="bc-tag">iot</span>
+              <span class="bc-tag">embedded</span>
+              <span class="bc-tag">automation</span>
+            </div>
+            <span class="bc-explore">explore</span>
+          </div>
+        </div>
+
+        <div class="bc rv d4">
+          <div class="bc-ticks"></div>
+          <div class="bc-glow"></div>
+          <div class="bc-top">
+            <span class="bc-id">SVC-<span class="red">04</span></span>
+            <span class="bc-status"><span class="pulse"></span>Beta</span>
+          </div>
+          <div class="bc-title">Technical <i>consulting</i>.</div>
+          <div class="bc-meta">// second opinion, before you build</div>
+          <p class="bc-desc">Architecture reviews, stack decisions, or a sanity check before you ship the wrong thing.</p>
+          <div class="bc-footer">
+            <div class="bc-tags">
+              <span class="bc-tag">arch</span>
+              <span class="bc-tag">review</span>
+            </div>
+            <span class="bc-explore">explore</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORK (HORIZONTAL SCROLL) -->
+  <section id="work">
+    <div class="sec-head rv">
+      <div class="sec-num">03<span class="slash">/</span><span class="it">work</span></div>
+      <div class="sec-meta">
+        <span class="meta label">// scroll ↓ to pan →</span>
+        <p>Real constraints, real solutions. Selected pieces from the past two years — vertical scroll moves the cards horizontally.</p>
+      </div>
+    </div>
+
+    <div class="work-track-wrap" id="workWrap">
+      <div class="work-sticky">
+        <div class="work-track" id="workTrack">
+
+          <article class="wcard">
+            <div class="wcard-img">
+              <span class="wcard-img-label">// 01 · SOFTWARE</span>
+              <svg class="wcard-blueprint" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="0.5" style="color: var(--ink);">
+                <rect x="20" y="20" width="160" height="160" stroke-dasharray="3 3"/>
+                <rect x="40" y="40" width="120" height="40"/>
+                <rect x="40" y="100" width="55" height="60"/>
+                <rect x="105" y="100" width="55" height="60"/>
+                <line x1="100" y1="40" x2="100" y2="80"/>
+                <circle cx="100" cy="100" r="3" fill="currentColor"/>
+              </svg>
+              <div class="wcard-img-glyph">/01</div>
+            </div>
+            <div class="wcard-body">
+              <div>
+                <span class="wcard-tag">Software</span>
+                <div class="wcard-num">PROJECT 01 · 2025</div>
+                <h3 class="wcard-title">A <i>4-hour</i> manual process, ran in 12 minutes.</h3>
+                <p class="wcard-desc">Workflow automation platform for a logistics company. TypeScript + PostgreSQL + a queue worker that nobody had to babysit. Replaced three spreadsheets and one very tired ops lead.</p>
+              </div>
+              <dl class="wcard-meta">
+                <div><dt>Stack</dt><dd>TS · Node · PG</dd></div>
+                <div><dt>Timeline</dt><dd>11 weeks</dd></div>
+                <div><dt>Role</dt><dd>Sole dev</dd></div>
+                <div><dt>Outcome</dt><dd>20× faster</dd></div>
+              </dl>
+            </div>
+          </article>
+
+          <article class="wcard">
+            <div class="wcard-img">
+              <span class="wcard-img-label">// 02 · MECHANICAL</span>
+              <svg class="wcard-blueprint" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="0.5" style="color: var(--hot);">
+                <circle cx="100" cy="100" r="60"/>
+                <circle cx="100" cy="100" r="35" stroke-dasharray="2 3"/>
+                <circle cx="100" cy="100" r="8" fill="currentColor"/>
+                <line x1="100" y1="40" x2="100" y2="160" stroke-dasharray="2 3"/>
+                <line x1="40" y1="100" x2="160" y2="100" stroke-dasharray="2 3"/>
+                <text x="165" y="103" font-family="IBM Plex Mono" font-size="6" fill="currentColor">Ø60</text>
+              </svg>
+              <div class="wcard-img-glyph it">02</div>
+            </div>
+            <div class="wcard-body">
+              <div>
+                <span class="wcard-tag mech">Mechanical</span>
+                <div class="wcard-num">PROJECT 02 · 2025</div>
+                <h3 class="wcard-title">A <i>high-tolerance</i> assembly fixture, in two weeks.</h3>
+                <p class="wcard-desc">Custom fixture for a contract manufacturer. CAD-to-prototype in under two weeks. Passed every spec — including the one they invented mid-project.</p>
+              </div>
+              <dl class="wcard-meta">
+                <div><dt>Tooling</dt><dd>SolidWorks · FEA</dd></div>
+                <div><dt>Timeline</dt><dd>2 weeks</dd></div>
+                <div><dt>Tolerance</dt><dd>±0.05 mm</dd></div>
+                <div><dt>Outcome</dt><dd>Shipped</dd></div>
+              </dl>
+            </div>
+          </article>
+
+          <article class="wcard">
+            <div class="wcard-img">
+              <span class="wcard-img-label">// 03 · INTEGRATION</span>
+              <svg class="wcard-blueprint" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="0.5" style="color: var(--cool);">
+                <rect x="20" y="80" width="40" height="40"/>
+                <rect x="80" y="80" width="40" height="40"/>
+                <rect x="140" y="80" width="40" height="40"/>
+                <line x1="60" y1="100" x2="80" y2="100"/>
+                <line x1="120" y1="100" x2="140" y2="100"/>
+                <circle cx="40" cy="40" r="8"/>
+                <circle cx="100" cy="40" r="8"/>
+                <circle cx="160" cy="40" r="8"/>
+                <line x1="40" y1="48" x2="40" y2="80" stroke-dasharray="2 2"/>
+                <line x1="100" y1="48" x2="100" y2="80" stroke-dasharray="2 2"/>
+                <line x1="160" y1="48" x2="160" y2="80" stroke-dasharray="2 2"/>
+                <line x1="40" y1="120" x2="40" y2="160"/>
+                <line x1="100" y1="120" x2="100" y2="160"/>
+                <line x1="160" y1="120" x2="160" y2="160"/>
+                <line x1="40" y1="160" x2="160" y2="160"/>
+              </svg>
+              <div class="wcard-img-glyph">03</div>
+            </div>
+            <div class="wcard-body">
+              <div>
+                <span class="wcard-tag intg">Integration</span>
+                <div class="wcard-num">PROJECT 03 · 2024</div>
+                <h3 class="wcard-title">10k events/min, and a <i>quiet</i> dashboard.</h3>
+                <p class="wcard-desc">Real-time IoT sensor pipeline to a clean web dashboard. Stays quiet in production — which is the highest compliment a monitoring tool can earn.</p>
+              </div>
+              <dl class="wcard-meta">
+                <div><dt>Stack</dt><dd>Python · MQTT · TS</dd></div>
+                <div><dt>Throughput</dt><dd>10k+/min</dd></div>
+                <div><dt>Uptime</dt><dd>99.94%</dd></div>
+                <div><dt>Pages at 2am</dt><dd>0</dd></div>
+              </dl>
+            </div>
+          </article>
+
+          <article class="wcard">
+            <div class="wcard-img">
+              <span class="wcard-img-label">// 04 · SOFTWARE</span>
+              <svg class="wcard-blueprint" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="0.5" style="color: var(--ink);">
+                <path d="M40 160 L80 80 L120 120 L160 40" stroke-width="1"/>
+                <line x1="40" y1="160" x2="160" y2="160"/>
+                <line x1="40" y1="40" x2="40" y2="160"/>
+                <circle cx="80" cy="80" r="3" fill="currentColor"/>
+                <circle cx="120" cy="120" r="3" fill="currentColor"/>
+                <circle cx="160" cy="40" r="3" fill="currentColor"/>
+                <line x1="35" y1="60" x2="165" y2="60" stroke-dasharray="1 3"/>
+                <line x1="35" y1="100" x2="165" y2="100" stroke-dasharray="1 3"/>
+                <line x1="35" y1="140" x2="165" y2="140" stroke-dasharray="1 3"/>
+              </svg>
+              <div class="wcard-img-glyph it">04</div>
+            </div>
+            <div class="wcard-body">
+              <div>
+                <span class="wcard-tag">Software</span>
+                <div class="wcard-num">PROJECT 04 · 2024</div>
+                <h3 class="wcard-title">Internal tool that the team <i>actually</i> opens.</h3>
+                <p class="wcard-desc">Engineering-ops dashboard for a 30-person team. Replaced 4 dashboards with 1, and got opened daily — which, for an internal tool, is a small miracle.</p>
+              </div>
+              <dl class="wcard-meta">
+                <div><dt>Stack</dt><dd>Next · tRPC</dd></div>
+                <div><dt>Users</dt><dd>30 daily</dd></div>
+                <div><dt>Replaced</dt><dd>4 tools</dd></div>
+                <div><dt>NPS</dt><dd>+62</dd></div>
+              </dl>
+            </div>
+          </article>
+
+        </div>
+      </div>
+      <div class="work-counter"><span class="cur" id="wcCur">01</span> / 04</div>
+      <div class="work-progress"><div class="work-progress-bar" id="wpBar"></div></div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section id="cta">
+    <span class="cta-num">@</span>
+    <div class="container">
+      <span class="meta cta-label">// 04 / contact</span>
+      <h2 class="cta-h">Got a project<br/>you'd <i>actually</i> like to ship?</h2>
+      <a class="cta-email" href="mailto:gabi.mitd@gmail.com" id="cta-mail">gabi.mitd@gmail.com</a>
+      <div class="cta-meta">
+        <div class="cta-meta-cell">
+          <span class="lbl">Reply time</span>
+          <span class="val">&lt; 24h, weekdays</span>
+        </div>
+        <div class="cta-meta-cell">
+          <span class="lbl">Availability</span>
+          <span class="val">Q3 2026 onward</span>
+        </div>
+        <div class="cta-meta-cell">
+          <span class="lbl">Engagement</span>
+          <span class="val">Project · retainer · advisory</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="ft-row">
+      <a class="brand" href="#top"><span class="dot"></span>Gabi<i>·</i><span class="meta" style="margin: 0;">2026</span></a>
+      <span class="meta">// portfolio v3 · built with intent · last shipped 04.26</span>
+      <ul class="ft-links">
+        <li><a href="#top">Top</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#work">Work</a></li>
+        <li><a href="https://github.com">GitHub ↗</a></li>
+        <li><a href="https://linkedin.com">LinkedIn ↗</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- TWEAKS PANEL -->
+  <div id="tweaks">
+    <div class="tw-head">
+      <span class="ttl">// Tweaks</span>
+      <button class="x" id="tw-close">close ✕</button>
+    </div>
+    <div class="tw-body">
+      <div class="tw-row">
+        <span class="lbl">Palette</span>
+        <div class="tw-seg" id="tw-pal">
+          <button data-v="noir" class="on">Noir</button>
+          <button data-v="cream">Cream</button>
+          <button data-v="green">Green</button>
+          <button data-v="mono">Mono</button>
+        </div>
+      </div>
+      <div class="tw-row">
+        <span class="lbl">Cursor morph</span>
+        <div class="tw-toggle">
+          <span>Context-aware</span>
+          <button id="tw-cur" class="on">on</button>
+        </div>
+      </div>
+      <div class="tw-row">
+        <span class="lbl">Noise grain</span>
+        <div class="tw-slider">
+          <input type="range" id="tw-noise" min="0" max="0.18" step="0.01" value="0.05"/>
+          <span class="val" id="tw-noise-val">0.05</span>
+        </div>
+      </div>
+      <div class="tw-row">
+        <span class="lbl">Lamp intensity</span>
+        <div class="tw-slider">
+          <input type="range" id="tw-lamp" min="0" max="1.4" step="0.05" value="0.85"/>
+          <span class="val" id="tw-lamp-val">0.85</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    /* ============================================================
+       TWEAK DEFAULTS (host-editable)
+       ============================================================ */
+    const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+      "palette": "noir",
+      "cursorMorph": true,
+      "noise": 0.06,
+      "lamp": 0.95
+    }/*EDITMODE-END*/;
+
+    let TW = { ...TWEAK_DEFAULTS };
+
+    /* ============================================================
+       APPLY TWEAKS
+       ============================================================ */
+    function applyTweaks() {
+      document.body.dataset.palette = TW.palette;
+      document.documentElement.style.setProperty('--grain', TW.noise);
+      document.documentElement.style.setProperty('--lamp', TW.lamp);
+      document.body.classList.toggle('cur-disabled', !TW.cursorMorph);
+      // sync UI
+      document.querySelectorAll('#tw-pal button').forEach(b => {
+        b.classList.toggle('on', b.dataset.v === TW.palette);
+      });
+      const curBtn = document.getElementById('tw-cur');
+      if (curBtn) curBtn.classList.toggle('on', TW.cursorMorph);
+      const ns = document.getElementById('tw-noise');     if (ns) ns.value = TW.noise;
+      const nsv = document.getElementById('tw-noise-val'); if (nsv) nsv.textContent = Number(TW.noise).toFixed(2);
+      const lp = document.getElementById('tw-lamp');      if (lp) lp.value = TW.lamp;
+      const lpv = document.getElementById('tw-lamp-val'); if (lpv) lpv.textContent = Number(TW.lamp).toFixed(2);
+    }
+
+    function setTweak(key, val) {
+      TW[key] = val;
+      applyTweaks();
+      try {
+        window.parent.postMessage({type: '__edit_mode_set_keys', edits: {[key]: val}}, '*');
+      } catch (e) {}
+    }
+
+    /* ============================================================
+       TWEAKS HOST PROTOCOL
+       ============================================================ */
+    const tweaksEl = document.getElementById('tweaks');
+    window.addEventListener('message', (e) => {
+      if (!e.data || !e.data.type) return;
+      if (e.data.type === '__activate_edit_mode') tweaksEl.classList.add('open');
+      if (e.data.type === '__deactivate_edit_mode') tweaksEl.classList.remove('open');
+    });
+    try { window.parent.postMessage({type: '__edit_mode_available'}, '*'); } catch (e) {}
+
+    document.getElementById('tw-close').addEventListener('click', () => {
+      tweaksEl.classList.remove('open');
+      try { window.parent.postMessage({type: '__edit_mode_dismissed'}, '*'); } catch (e) {}
+    });
+
+    document.querySelectorAll('#tw-pal button').forEach(b => {
+      b.addEventListener('click', () => setTweak('palette', b.dataset.v));
+    });
+    document.getElementById('tw-cur').addEventListener('click', () => setTweak('cursorMorph', !TW.cursorMorph));
+    document.getElementById('tw-noise').addEventListener('input', (e) => setTweak('noise', parseFloat(e.target.value)));
+    document.getElementById('tw-lamp').addEventListener('input', (e) => setTweak('lamp', parseFloat(e.target.value)));
+
+    applyTweaks();
+
+    /* ============================================================
+       CUSTOM CURSOR (context-morphing)
+       ============================================================ */
+    const CR = document.getElementById('cr');
+    const CD = document.getElementById('cd');
+    const CRG = CR.querySelector('.cr-glyph');
+    let mx = innerWidth/2, my = innerHeight/2, rx = mx, ry = my;
+
+    document.addEventListener('mousemove', (e) => {
+      mx = e.clientX; my = e.clientY;
+      CD.style.left = mx + 'px'; CD.style.top = my + 'px';
+    });
+    (function loop() {
+      rx += (mx - rx) * 0.16;
+      ry += (my - ry) * 0.16;
+      CR.style.left = rx + 'px'; CR.style.top = ry + 'px';
+      requestAnimationFrame(loop);
+    })();
+
+    function setCursorMode(mode, glyph) {
+      if (!TW.cursorMorph) {
+        document.body.classList.remove('cur-link','cur-text','cur-soft');
+        return;
+      }
+      document.body.classList.remove('cur-link','cur-text','cur-soft');
+      if (mode) document.body.classList.add('cur-' + mode);
+      if (glyph !== undefined) CRG.textContent = glyph;
+    }
+
+    function bindHover(selector, mode, glyph) {
+      document.querySelectorAll(selector).forEach(el => {
+        el.addEventListener('mouseenter', () => setCursorMode(mode, glyph));
+        el.addEventListener('mouseleave', () => setCursorMode(null));
+      });
+    }
+    // links/buttons → small dot
+    bindHover('a, button, .bc, .wcard', 'link');
+    // service cards override with context glyphs
+    document.querySelectorAll('#services .bc').forEach((card, i) => {
+      const glyphs = ['</>',  '⚙', '⇄', '?'];
+      card.addEventListener('mouseenter', () => setCursorMode('soft', glyphs[i] || 'OPEN'));
+      card.addEventListener('mouseleave', () => setCursorMode(null));
+    });
+    document.querySelectorAll('.wcard').forEach((card) => {
+      card.addEventListener('mouseenter', () => {
+        const tag = card.querySelector('.wcard-tag').textContent.trim();
+        const map = {'Software': '</>', 'Mechanical': '⚙', 'Integration': '⇄'};
+        setCursorMode('soft', map[tag] || 'VIEW');
+      });
+      card.addEventListener('mouseleave', () => setCursorMode(null));
+    });
+    // text blocks → I-beam
+    bindHover('.manifesto, .bc-desc, .wcard-desc, .hero-sub', 'text');
+
+    /* ============================================================
+       NAV ON SCROLL
+       ============================================================ */
+    const navtop = document.getElementById('navtop');
+    addEventListener('scroll', () => {
+      navtop.classList.toggle('scrolled', scrollY > 60);
+    }, { passive: true });
+
+    /* ============================================================
+       TEXT SCRAMBLE
+       ============================================================ */
+    const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%&*';
+    function scramble(el, text, delay = 0) {
+      if (el.dataset.scrambling === '1') return;
+      el.dataset.scrambling = '1';
+      const html = el.innerHTML; // preserve markup baseline
+      // we treat text as pure string but re-inject the original HTML at end
+      setTimeout(() => {
+        let i = 0;
+        const total = text.length;
+        const iv = setInterval(() => {
+          let out = '';
+          for (let idx = 0; idx < total; idx++) {
+            const ch = text[idx];
+            if (ch === '\n' || ch === ' ' || idx < i) out += ch;
+            else out += SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
+          }
+          el.textContent = out;
+          i += 0.85;
+          if (i >= total) {
+            clearInterval(iv);
+            el.innerHTML = html;
+            el.dataset.scrambling = '0';
+          }
+        }, 36);
+      }, delay);
+    }
+
+    addEventListener('load', () => {
+      const h = document.getElementById('htitle');
+      scramble(h, 'Building things\nthat actually work.', 950);
+    });
+
+    const mailEl = document.getElementById('cta-mail');
+    if (mailEl) {
+      const orig = mailEl.textContent.trim();
+      mailEl.addEventListener('mouseenter', () => scramble(mailEl, orig));
+    }
+
+    /* ============================================================
+       PERSPECTIVE MARQUEE
+       ============================================================ */
+    const MQ_ITEMS = [
+      {t:'Software dev', it:false},
+      {t:'mechanical', it:true},
+      {t:'React', it:false},
+      {t:'Node', it:false},
+      {t:'CAD / FEA', it:false},
+      {t:'TypeScript', it:false},
+      {t:'engineering', it:true},
+      {t:'Python', it:false},
+      {t:'Full-stack', it:false},
+      {t:'IoT', it:false},
+      {t:'integration', it:true},
+      {t:'PostgreSQL', it:false},
+      {t:'3D Printing', it:false},
+      {t:'automation', it:true},
+    ];
+    const track = document.getElementById('mqt');
+    function appendSet() {
+      MQ_ITEMS.forEach((item, i) => {
+        const s = document.createElement('span');
+        s.className = 'mq-item' + (item.it ? ' it' : '');
+        s.textContent = item.t;
+        track.appendChild(s);
+        const sep = document.createElement('span');
+        sep.className = 'mq-sep';
+        sep.textContent = '✦';
+        track.appendChild(sep);
+      });
+    }
+    appendSet(); appendSet(); appendSet();
+
+    let singleW = 0;
+    function measureSet() {
+      // measure first set width
+      const items = track.children;
+      singleW = 0;
+      const setLen = MQ_ITEMS.length * 2; // item + sep per entry
+      for (let i = 0; i < setLen; i++) singleW += items[i].getBoundingClientRect().width;
+    }
+    addEventListener('load', measureSet);
+    addEventListener('resize', measureSet);
+
+    let mqOff = 0;
+    const W = () => innerWidth;
+    function animMQ() {
+      if (singleW > 0) {
+        mqOff += 1.6;
+        if (mqOff >= singleW) mqOff -= singleW;
+        track.style.transform = `translateX(-${mqOff}px)`;
+        const cx = W() / 2;
+        track.querySelectorAll('.mq-item').forEach(el => {
+          const r = el.getBoundingClientRect();
+          const ic = r.left + r.width / 2;
+          const norm = Math.min(1, Math.abs(ic - cx) / cx);
+          el.style.filter = `blur(${norm * 5}px)`;
+          el.style.opacity = String(1 - norm * 0.45);
+        });
+      }
+      requestAnimationFrame(animMQ);
+    }
+    animMQ();
+
+    /* ============================================================
+       SCROLL REVEAL
+       ============================================================ */
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+    }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+    document.querySelectorAll('.rv').forEach(el => obs.observe(el));
+
+    /* ============================================================
+       STAT COUNTERS
+       ============================================================ */
+    const statObs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting || e.target.dataset.counted) return;
+        e.target.dataset.counted = '1';
+        const target = parseInt(e.target.dataset.count, 10);
+        const dur = 1200;
+        const start = performance.now();
+        const numNode = e.target.lastChild; // text node "0"
+        const plus = e.target.querySelector('.plus');
+        function tick(now) {
+          const t = Math.min(1, (now - start) / dur);
+          const ease = 1 - Math.pow(1 - t, 3);
+          const v = Math.round(target * ease);
+          // rebuild
+          while (e.target.lastChild && e.target.lastChild !== plus) e.target.removeChild(e.target.lastChild);
+          if (plus) e.target.appendChild(document.createTextNode(String(v)));
+          else e.target.textContent = String(v);
+          if (t < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      });
+    }, { threshold: 0.4 });
+    document.querySelectorAll('[data-count]').forEach(el => statObs.observe(el));
+
+    /* ============================================================
+       PARALLAX (multi-layer, real)
+       ============================================================ */
+    const pxEls = document.querySelectorAll('[data-px]');
+    let lastY = scrollY;
+    function px() {
+      const y = scrollY;
+      pxEls.forEach(el => {
+        const speed = parseFloat(el.dataset.px);
+        const r = el.getBoundingClientRect();
+        // only animate when near viewport
+        if (r.bottom > -200 && r.top < innerHeight + 200) {
+          el.style.transform = `translate3d(0, ${y * speed}px, 0)`;
+        }
+      });
+      lastY = y;
+      requestAnimationFrame(px);
+    }
+    requestAnimationFrame(px);
+
+    /* ============================================================
+       HORIZONTAL SCROLL — WORK SECTION
+       ============================================================ */
+    const workWrap = document.getElementById('workWrap');
+    const workTrack = document.getElementById('workTrack');
+    const wpBar = document.getElementById('wpBar');
+    const wcCur = document.getElementById('wcCur');
+    const cards = workTrack.querySelectorAll('.wcard');
+
+    function sizeWorkTrack() {
+      // make outer wrap tall enough so vertical scroll = full horizontal travel
+      const trackW = workTrack.scrollWidth;
+      const travel = trackW - innerWidth;
+      // total scroll distance in vertical for full travel + a little hold time
+      workWrap.style.height = (travel + innerHeight) + 'px';
+    }
+    addEventListener('load', sizeWorkTrack);
+    addEventListener('resize', sizeWorkTrack);
+    sizeWorkTrack();
+
+    function updateWorkScroll() {
+      const r = workWrap.getBoundingClientRect();
+      const total = workWrap.offsetHeight - innerHeight;
+      // progress: 0 when top of wrap hits top of viewport, 1 when bottom hits bottom
+      const p = Math.max(0, Math.min(1, -r.top / total));
+      const trackW = workTrack.scrollWidth;
+      const travel = trackW - innerWidth;
+      workTrack.style.transform = `translate3d(${-p * travel}px, 0, 0)`;
+      wpBar.style.width = (p * 100) + '%';
+      const idx = Math.min(cards.length, Math.floor(p * cards.length) + 1);
+      wcCur.textContent = String(idx).padStart(2, '0');
+      requestAnimationFrame(updateWorkScroll);
+    }
+    requestAnimationFrame(updateWorkScroll);
+  })();
+  </script>
+</body>
+</html>
