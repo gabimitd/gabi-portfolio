@@ -946,6 +946,16 @@
   }
   .work-counter .cur { color: var(--ink); font-weight: 500; }
 
+  /* spline-viewer inside work cards */
+  .wcard-img spline-viewer {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    display: block;
+    z-index: 2;
+    --spline-viewer-logo: none;
+  }
+
   @media (max-width: 720px) {
     .wcard { grid-template-columns: 1fr; height: auto; min-height: 70vh; }
     .wcard-img { min-height: 220px; border-right: none; border-bottom: 1px solid var(--rule); }
@@ -1195,9 +1205,10 @@
       <div class="lamp-floor"></div>
     </div>
 
-    <!-- 3D Spline scene -->
+    <!-- 3D Spline scene: "Tick Tock - Interactive Landing" -->
+    <!-- TODO: replace URL after forking + publishing from spline.design -->
     <div class="hero-spline">
-      <spline-viewer url="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode"></spline-viewer>
+      <spline-viewer url="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode" id="spline-hero"></spline-viewer>
     </div>
 
     <span class="hero-num n1" data-px="0.15">01</span>
@@ -1397,6 +1408,8 @@
                 <line x1="100" y1="40" x2="100" y2="80"/>
                 <circle cx="100" cy="100" r="3" fill="currentColor"/>
               </svg>
+              <!-- iPhone 17 3D model — TODO: replace URL after forking + publishing -->
+              <spline-viewer url="SPLINE_IPHONE17_URL_HERE" id="spline-iphone"></spline-viewer>
               <div class="wcard-img-glyph">/01</div>
             </div>
             <div class="wcard-body">
