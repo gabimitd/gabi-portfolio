@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,500&family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+<script type="module" src="https://unpkg.com/@splinetool/viewer@1.9.82/build/spline-viewer.js"></script>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -238,6 +239,23 @@
     justify-content: center; align-items: center;
     padding: 8rem 2rem 4rem;
   }
+
+  /* ── SPLINE 3D BACKDROP ── */
+  .hero-spline {
+    position: absolute;
+    right: -3rem; top: 0; bottom: 0;
+    width: 58%;
+    z-index: 3;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.5) 22%, black 55%);
+    mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.5) 22%, black 55%);
+  }
+  .hero-spline spline-viewer {
+    width: 100%; height: 100%;
+    --spline-viewer-logo: none;
+    display: block;
+  }
+  @media (max-width: 860px) { .hero-spline { display: none; } }
 
   /* ── LAMP (warm spotlight on cream) ── */
   .lamp {
@@ -1175,6 +1193,11 @@
         <div class="lamp-line"></div>
       </div>
       <div class="lamp-floor"></div>
+    </div>
+
+    <!-- 3D Spline scene -->
+    <div class="hero-spline">
+      <spline-viewer url="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode"></spline-viewer>
     </div>
 
     <span class="hero-num n1" data-px="0.15">01</span>
